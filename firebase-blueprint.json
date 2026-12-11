@@ -1,0 +1,266 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Account role mapping and authentication profile for patients and admins.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["patient", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "Patient": {
+      "title": "Patient",
+      "description": "Patient demographic and clinical profile isolated by owner UID and admin access.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "gender": { "type": "string", "enum": ["Laki-laki", "Perempuan", "Belum ditentukan"] },
+        "birthDate": { "type": "string", "maxLength": 20 },
+        "address": { "type": "string", "maxLength": 300 },
+        "medicalNotes": { "type": "string", "maxLength": 500 },
+        "fcmEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "email", "phone", "gender", "createdAt", "updatedAt"]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "Verified clinic administrator record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "position": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "fullName", "position", "createdAt", "updatedAt"]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "Clinic service catalog with queue prefix codes, prices, durations, and daily quotas.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "enum": ["KU", "BK", "BRC", "BKTC"] },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 800 },
+        "durationMinutes": { "type": "number" },
+        "price": { "type": "number" },
+        "dailyQuota": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "imageUrl": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "code", "name", "description", "durationMinutes", "price", "dailyQuota", "isActive", "createdAt", "updatedAt"]
+    },
+    "Staff": {
+      "title": "Staff",
+      "description": "Clinic practitioner or therapist record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "specialty": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "specialty", "isActive", "createdAt", "updatedAt"]
+    },
+    "StaffSchedule": {
+      "title": "StaffSchedule",
+      "description": "Operational schedule for each practitioner.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "staffId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "staffName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "dayOfWeek": { "type": "string", "enum": ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"] },
+        "startTime": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" },
+        "endTime": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" },
+        "isAvailable": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "staffId", "staffName", "dayOfWeek", "startTime", "endTime", "isAvailable", "updatedAt"]
+    },
+    "Registration": {
+      "title": "Registration",
+      "description": "Patient online service booking record linked atomically to a queue ticket.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "serviceId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "serviceCode": { "type": "string", "enum": ["KU", "BK", "BRC", "BKTC"] },
+        "serviceName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "servicePrice": { "type": "number" },
+        "staffId": { "type": "string", "maxLength": 128 },
+        "staffName": { "type": "string", "maxLength": 100 },
+        "registrationDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "timeSlot": { "type": "string", "maxLength": 20 },
+        "complaint": { "type": "string", "maxLength": 400 },
+        "queueId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "queueNumber": { "type": "string", "pattern": "^(KU|BK|BRC|BKTC)-[0-9]{3}$" },
+        "status": { "type": "string", "enum": ["Menunggu", "Dipanggil", "Sedang Dilayani", "Selesai", "Batal", "Tidak Hadir"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "patientId", "patientName", "serviceId", "serviceCode", "serviceName", "servicePrice", "registrationDate", "timeSlot", "queueId", "queueNumber", "status", "createdAt", "updatedAt"]
+    },
+    "Queue": {
+      "title": "Queue",
+      "description": "Real-time digital queue ticket synchronized between patients and clinic admins.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "registrationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "serviceId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "serviceCode": { "type": "string", "enum": ["KU", "BK", "BRC", "BKTC"] },
+        "serviceName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "staffId": { "type": "string", "maxLength": 128 },
+        "staffName": { "type": "string", "maxLength": 100 },
+        "queueDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "queueNumber": { "type": "string", "pattern": "^(KU|BK|BRC|BKTC)-[0-9]{3}$" },
+        "queueSequence": { "type": "number" },
+        "timeSlot": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["Menunggu", "Dipanggil", "Sedang Dilayani", "Selesai", "Batal", "Tidak Hadir"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "registrationId", "patientId", "patientName", "serviceId", "serviceCode", "serviceName", "queueDate", "queueNumber", "queueSequence", "timeSlot", "status", "createdAt", "updatedAt"]
+    },
+    "QueueCounter": {
+      "title": "QueueCounter",
+      "description": "Atomic daily per-service queue counter preventing duplicate queue numbers.",
+      "type": "object",
+      "properties": {
+        "serviceCode": { "type": "string", "enum": ["KU", "BK", "BRC", "BKTC"] },
+        "queueDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "lastNumber": { "type": "number" },
+        "lastQueueId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["serviceCode", "queueDate", "lastNumber", "lastQueueId", "updatedAt"]
+    },
+    "ClinicSetting": {
+      "title": "ClinicSetting",
+      "description": "Global clinic operational schedule, hours, and daily quota configuration.",
+      "type": "object",
+      "properties": {
+        "clinicName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "address": { "type": "string", "maxLength": 300 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "openTime": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" },
+        "closeTime": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" },
+        "slotDurationMinutes": { "type": "number" },
+        "maxDailyQuota": { "type": "number" },
+        "openDays": { "type": "array" },
+        "announcements": { "type": "string", "maxLength": 400 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clinicName", "address", "phone", "openTime", "closeTime", "slotDurationMinutes", "maxDailyQuota", "openDays", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Patient and clinic queue notifications.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "message": { "type": "string", "minLength": 2, "maxLength": 500 },
+        "type": { "type": "string", "enum": ["queue_call", "status_update", "registration", "system"] },
+        "relatedQueueId": { "type": "string", "maxLength": 128 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "title", "message", "type", "isRead", "createdAt"]
+    },
+    "ServiceReport": {
+      "title": "ServiceReport",
+      "description": "Saved clinic service analytics summary reports.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reportDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "periodLabel": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "totalRegistrations": { "type": "number" },
+        "completedCount": { "type": "number" },
+        "cancelledCount": { "type": "number" },
+        "noShowCount": { "type": "number" },
+        "totalRevenue": { "type": "number" },
+        "generatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "reportDate", "periodLabel", "totalRegistrations", "completedCount", "cancelledCount", "noShowCount", "totalRevenue", "generatedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User account role mapping."
+    },
+    "/patients/{patientId}": {
+      "schema": { "$ref": "#/entities/Patient" },
+      "description": "Patient demographic and medical profile records."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Authorized clinic administrators."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/Service" },
+      "description": "Clinic service offerings and pricing."
+    },
+    "/staff/{staffId}": {
+      "schema": { "$ref": "#/entities/Staff" },
+      "description": "Therapists and medical practitioners."
+    },
+    "/staff_schedules/{scheduleId}": {
+      "schema": { "$ref": "#/entities/StaffSchedule" },
+      "description": "Staff weekly availability schedules."
+    },
+    "/registrations/{registrationId}": {
+      "schema": { "$ref": "#/entities/Registration" },
+      "description": "Patient service registrations."
+    },
+    "/queues/{queueId}": {
+      "schema": { "$ref": "#/entities/Queue" },
+      "description": "Real-time digital queue tickets."
+    },
+    "/queue_counters/{counterId}": {
+      "schema": { "$ref": "#/entities/QueueCounter" },
+      "description": "Atomic daily service queue sequence counters."
+    },
+    "/clinic_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/ClinicSetting" },
+      "description": "Clinic operating hours and quota configuration."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Queue and registration notifications for users."
+    },
+    "/service_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/ServiceReport" },
+      "description": "Clinic operational and financial service reports."
+    }
+  }
+}
